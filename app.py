@@ -1,4 +1,4 @@
-import sys
+import os
 from flask import Flask, render_template_string, request, redirect
 
 app = Flask(__name__)
@@ -14,6 +14,7 @@ PAGE = '''
 </head>
 <body>
     <h1>Enter Student Grade</h1>
+    {% if error %}<p style="color:red">{{ error }}</p>{% endif %}
     <form method="post">
         <label for="name">Name:</label>
         <input type="text" id="name" name="name" required>
@@ -82,13 +83,14 @@ def render_page(error=None):
 
 @app.route('/', methods=['GET', 'POST'])
 def index():
+    global next_id
     if request.method == 'POST':
         name = request.form['name'].strip()
         grade = request.form['grade']
         try:
             grade = int(grade)
-            if not name or not grade:
-                return render_page("Invalid grade.")
+            if not name:
+                return render_page("Name is required.")
             elif grade < 0 or grade > 100:
                 return render_page("Grade must be between 0 and 100.")
             else:
@@ -101,32 +103,12 @@ def index():
     else:
         return render_page()
 
-@app.route('/delete/<int:student_id>')
+@app.route('/delete/<int:student_id>', methods=['POST'])
 def delete_student(student_id):
     global students
     students = [student for student in students if student['id'] != student_id]
     return redirect('/')
 
-@app.route('/calculate_average')
-def calculate_average():
-    if students:
-        average_grade = sum(student['grade'] for student in students) / len(students)
-        highest_grade = max(student['grade'] for student in students)
-        return f"Average Grade: {average_grade:.2f}, Highest Grade: {highest_grade}"
-    else:
-        return "No students registered."
-
-@app.route('/calculate_highest')
-def calculate_highest():
-    if students:
-        highest_grade = max(student['grade'] for student in students)
-        return f"Highest Grade: {highest_grade}"
-    else:
-        return "No students registered."
-
-@app.route('/calculate_number_of_students')
-def calculate_number_of_students():
-    return f"Number of Students: {len(students)}"
-
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5001)
+    port = int(os.environ.get('PORT', 5001))
+    app.run(host='0.0.0.0', port=port, use_reloader=True)
