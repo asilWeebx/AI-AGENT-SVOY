@@ -51,7 +51,7 @@ PAGE = '''
     {% endif %}
     <h2>Highest Grade</h2>
     {% if students %}
-        <p>Highest Grade: {{ highest_grade }}</p>
+        <p>Highest Grade: {{ top_student.name }} ({{ top_student.grade }})</p>
     {% else %}
         <p>No students registered.</p>
     {% endif %}
@@ -77,6 +77,9 @@ def get_top_student(students):
 def count_students(students):
     return len(students)
 
+def render_page(error=None):
+    return render_template_string(PAGE, students=students, average_grade=get_average(students), top_student=get_top_student(students), number_of_students=count_students(students), error=error)
+
 @app.route('/', methods=['GET', 'POST'])
 def index():
     if request.method == 'POST':
@@ -85,18 +88,18 @@ def index():
         try:
             grade = int(grade)
             if not name or not grade:
-                return render_template_string(PAGE, students=students, average_grade=None, highest_grade=None, number_of_students=None, error="Name and grade are required.")
+                return render_page("Invalid grade.")
             elif grade < 0 or grade > 100:
-                return render_template_string(PAGE, students=students, average_grade=None, highest_grade=None, number_of_students=None, error="Grade must be between 0 and 100.")
+                return render_page("Grade must be between 0 and 100.")
             else:
                 student_id = next_id
                 next_id += 1
                 students.append({'id': student_id, 'name': name, 'grade': grade})
                 return redirect('/')
         except ValueError:
-            return render_template_string(PAGE, students=students, average_grade=None, highest_grade=None, number_of_students=None, error="Invalid grade.")
+            return render_page("Invalid grade.")
     else:
-        return render_template_string(PAGE, students=students, average_grade=None, highest_grade=None, number_of_students=None, error=None)
+        return render_page()
 
 @app.route('/delete/<int:student_id>')
 def delete_student(student_id):
