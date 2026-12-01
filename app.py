@@ -59,13 +59,14 @@ def index():
                 <p>Number of Students: {{ number_of_students }}</p>
             </body>
             </html>
-        ''', students=students, average_grade=average_grade, highest_grade=highest_grade, number_of_students=len(students))
+        ''', students=students, average_grade=0, highest_grade=0, number_of_students=len(students))
 
 @app.route('/calculate_average')
 def calculate_average():
     if students:
         average_grade = sum(student['grade'] for student in students) / len(students)
-        return f"Average Grade: {average_grade:.2f}"
+        highest_grade = max(student['grade'] for student in students)
+        return f"Average Grade: {average_grade:.2f}, Highest Grade: {highest_grade}"
     else:
         return "No students registered."
 
