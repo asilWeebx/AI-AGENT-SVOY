@@ -5,111 +5,97 @@ app = Flask(__name__)
 
 students = []
 
+PAGE = '''
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Grade Manager</title>
+</head>
+<body>
+    <h1>Enter Student Grade</h1>
+    <form method="post">
+        <label for="name">Name:</label>
+        <input type="text" id="name" name="name" required>
+        <br>
+        <label for="grade">Grade:</label>
+        <input type="number" id="grade" name="grade" required>
+        <br>
+        <button type="submit">Submit</button>
+    </form>
+    <h2>Student Records</h2>
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Grade</th>
+            <th>Delete</th>
+        </tr>
+        {% for student in students %}
+        <tr>
+            <td>{{ student.id }}</td>
+            <td>{{ student.name }}</td>
+            <td>{{ student.grade }}</td>
+            <td><form method="post" action="/delete/{{ student.id }}">
+                <input type="hidden" name="student_id" value="{{ student.id }}">
+                <button type="submit">Delete</button>
+            </form></td>
+        </tr>
+        {% endfor %}
+    </table>
+    <h2>Average Grade</h2>
+    {% if students %}
+        <p>Average Grade: {{ average_grade }}</p>
+    {% else %}
+        <p>No students registered.</p>
+    {% endif %}
+    <h2>Highest Grade</h2>
+    {% if students %}
+        <p>Highest Grade: {{ highest_grade }}</p>
+    {% else %}
+        <p>No students registered.</p>
+    {% endif %}
+    <h2>Number of Students</h2>
+    <p>Number of Students: {{ number_of_students }}</p>
+</body>
+</html>
+'''
+
+def get_average(students):
+    if students:
+        average_grade = sum(student['grade'] for student in students) / len(students)
+        return round(average_grade, 2)
+    else:
+        return None
+
+def get_top_student(students):
+    if students:
+        return max(students, key=lambda x: x['grade'])
+    else:
+        return None
+
+def count_students(students):
+    return len(students)
+
 @app.route('/', methods=['GET', 'POST'])
 def index():
     if request.method == 'POST':
-        name = request.form['name']
-        grade = int(request.form['grade'])
-        if not name or not grade:
-            return render_template_string('''
-                <!DOCTYPE html>
-                <html>
-                <head>
-                    <title>Student Grade Manager</title>
-                </head>
-                <body>
-                    <h1>Enter Student Grade</h1>
-                    <form method="post">
-                        <label for="name">Name:</label>
-                        <input type="text" id="name" name="name" required>
-                        <br>
-                        <label for="grade">Grade:</label>
-                        <input type="number" id="grade" name="grade" required>
-                        <br>
-                        <button type="submit">Submit</button>
-                    </form>
-                    <p>Please enter a valid name and grade.</p>
-                </body>
-                </html>
-            ''')
-        elif grade < 0 or grade > 100:
-            return render_template_string('''
-                <!DOCTYPE html>
-                <html>
-                <head>
-                    <title>Student Grade Manager</title>
-                </head>
-                <body>
-                    <h1>Enter Student Grade</h1>
-                    <form method="post">
-                        <label for="name">Name:</label>
-                        <input type="text" id="name" name="name" required>
-                        <br>
-                        <label for="grade">Grade:</label>
-                        <input type="number" id="grade" name="grade" required>
-                        <br>
-                        <button type="submit">Submit</button>
-                    </form>
-                    <p>Grade must be between 0 and 100.</p>
-                </body>
-                </html>
-            ''')
-        else:
-            student_id = len(students) + 1
-            students.append({'id': student_id, 'name': name, 'grade': grade})
-            return redirect('/')
+        name = request.form['name'].strip()
+        grade = request.form['grade']
+        try:
+            grade = int(grade)
+            if not name or not grade:
+                return render_template_string(PAGE, students=students, average_grade=None, highest_grade=None, number_of_students=None, error="Name and grade are required.")
+            elif grade < 0 or grade > 100:
+                return render_template_string(PAGE, students=students, average_grade=None, highest_grade=None, number_of_students=None, error="Grade must be between 0 and 100.")
+            else:
+                student_id = next_id
+                next_id += 1
+                students.append({'id': student_id, 'name': name, 'grade': grade})
+                return redirect('/')
+        except ValueError:
+            return render_template_string(PAGE, students=students, average_grade=None, highest_grade=None, number_of_students=None, error="Invalid grade.")
     else:
-        return render_template_string('''
-            <!DOCTYPE html>
-            <html>
-            <head>
-                <title>Student Grade Manager</title>
-            </head>
-            <body>
-                <h1>Enter Student Grade</h1>
-                <form method="post">
-                    <label for="name">Name:</label>
-                    <input type="text" id="name" name="name" required>
-                    <br>
-                    <label for="grade">Grade:</label>
-                    <input type="number" id="grade" name="grade" required>
-                    <br>
-                    <button type="submit">Submit</button>
-                </form>
-                <h2>Student Records</h2>
-                <table>
-                    <tr>
-                        <th>ID</th>
-                        <th>Name</th>
-                        <th>Grade</th>
-                        <th>Delete</th>
-                    </tr>
-                    {% for student in students %}
-                    <tr>
-                        <td>{{ student.id }}</td>
-                        <td>{{ student.name }}</td>
-                        <td>{{ student.grade }}</td>
-                        <td><a href="/delete/{{ student.id }}">Delete</a></td>
-                    </tr>
-                    {% endfor %}
-                </table>
-                <h2>Average Grade</h2>
-                {% if students %}
-                    <p>Average Grade: {{ average_grade }}</p>
-                {% else %}
-                    <p>No students registered.</p>
-                {% endif %}
-                <h2>Highest Grade</h2>
-                {% if students %}
-                    <p>Highest Grade: {{ highest_grade }}</p>
-                {% else %}
-                    <p>No students registered.</p>
-                {% endif %}
-                <h2>Number of Students</h2>
-                <p>Number of Students: {{ number_of_students }}</p>
-            </body>
-            </html>
-        ''', students=students, average_grade=0, highest_grade=0, number_of_students=len(students))
+        return render_template_string(PAGE, students=students, average_grade=None, highest_grade=None, number_of_students=None, error=None)
 
 @app.route('/delete/<int:student_id>')
 def delete_student(student_id):
