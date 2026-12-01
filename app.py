@@ -43,9 +43,43 @@ def index():
                     </tr>
                     {% endfor %}
                 </table>
+                <h2>Average Grade</h2>
+                {% if students %}
+                    <p>Average Grade: {{ average_grade }}</p>
+                {% else %}
+                    <p>No students registered.</p>
+                {% endif %}
+                <h2>Highest Grade</h2>
+                {% if students %}
+                    <p>Highest Grade: {{ highest_grade }}</p>
+                {% else %}
+                    <p>No students registered.</p>
+                {% endif %}
+                <h2>Number of Students</h2>
+                <p>Number of Students: {{ number_of_students }}</p>
             </body>
             </html>
-        ''', students=students)
+        ''', students=students, average_grade=average_grade, highest_grade=highest_grade, number_of_students=len(students))
+
+@app.route('/calculate_average')
+def calculate_average():
+    if students:
+        average_grade = sum(student['grade'] for student in students) / len(students)
+        return f"Average Grade: {average_grade:.2f}"
+    else:
+        return "No students registered."
+
+@app.route('/calculate_highest')
+def calculate_highest():
+    if students:
+        highest_grade = max(student['grade'] for student in students)
+        return f"Highest Grade: {highest_grade}"
+    else:
+        return "No students registered."
+
+@app.route('/calculate_number_of_students')
+def calculate_number_of_students():
+    return f"Number of Students: {len(students)}"
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5001)
