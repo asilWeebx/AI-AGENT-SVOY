@@ -4,6 +4,7 @@ from flask import Flask, render_template_string, request, redirect
 app = Flask(__name__)
 
 students = []
+next_id = 1  # Initialize next_id to 1
 
 PAGE = '''
 <!DOCTYPE html>
