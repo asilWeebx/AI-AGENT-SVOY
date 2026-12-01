@@ -10,8 +10,53 @@ def index():
     if request.method == 'POST':
         name = request.form['name']
         grade = int(request.form['grade'])
-        students.append({'name': name, 'grade': grade})
-        return redirect('/')
+        if not name or not grade:
+            return render_template_string('''
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Student Grade Manager</title>
+                </head>
+                <body>
+                    <h1>Enter Student Grade</h1>
+                    <form method="post">
+                        <label for="name">Name:</label>
+                        <input type="text" id="name" name="name" required>
+                        <br>
+                        <label for="grade">Grade:</label>
+                        <input type="number" id="grade" name="grade" required>
+                        <br>
+                        <button type="submit">Submit</button>
+                    </form>
+                    <p>Please enter a valid name and grade.</p>
+                </body>
+                </html>
+            ''')
+        elif grade < 0 or grade > 100:
+            return render_template_string('''
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Student Grade Manager</title>
+                </head>
+                <body>
+                    <h1>Enter Student Grade</h1>
+                    <form method="post">
+                        <label for="name">Name:</label>
+                        <input type="text" id="name" name="name" required>
+                        <br>
+                        <label for="grade">Grade:</label>
+                        <input type="number" id="grade" name="grade" required>
+                        <br>
+                        <button type="submit">Submit</button>
+                    </form>
+                    <p>Grade must be between 0 and 100.</p>
+                </body>
+                </html>
+            ''')
+        else:
+            students.append({'name': name, 'grade': grade})
+            return redirect('/')
     else:
         return render_template_string('''
             <!DOCTYPE html>
