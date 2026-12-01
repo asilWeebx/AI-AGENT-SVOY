@@ -55,7 +55,8 @@ def index():
                 </html>
             ''')
         else:
-            students.append({'name': name, 'grade': grade})
+            student_id = len(students) + 1
+            students.append({'id': student_id, 'name': name, 'grade': grade})
             return redirect('/')
     else:
         return render_template_string('''
@@ -78,13 +79,17 @@ def index():
                 <h2>Student Records</h2>
                 <table>
                     <tr>
+                        <th>ID</th>
                         <th>Name</th>
                         <th>Grade</th>
+                        <th>Delete</th>
                     </tr>
                     {% for student in students %}
                     <tr>
+                        <td>{{ student.id }}</td>
                         <td>{{ student.name }}</td>
                         <td>{{ student.grade }}</td>
+                        <td><a href="/delete/{{ student.id }}">Delete</a></td>
                     </tr>
                     {% endfor %}
                 </table>
@@ -105,6 +110,12 @@ def index():
             </body>
             </html>
         ''', students=students, average_grade=0, highest_grade=0, number_of_students=len(students))
+
+@app.route('/delete/<int:student_id>')
+def delete_student(student_id):
+    global students
+    students = [student for student in students if student['id'] != student_id]
+    return redirect('/')
 
 @app.route('/calculate_average')
 def calculate_average():
