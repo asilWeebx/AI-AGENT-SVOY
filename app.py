@@ -58,9 +58,38 @@ PAGE = '''
     {% endif %}
     <h2>Number of Students</h2>
     <p>Number of Students: {{ number_of_students }}</p>
+    <h2>Passed Students</h2>
+    <ul>
+        {% for student in passed_students %}
+        <li>{{ student.name }} ({{ student.grade }})</li>
+        {% endfor %}
+    </ul>
+    <h2>Failed Students</h2>
+    <ul>
+        {% for student in failed_students %}
+        <li>{{ student.name }} ({{ student.grade }})</li>
+        {% endfor %}
+    </ul>
 </body>
 </html>
 '''
+
+def calculate_average(grades):
+    if not grades:
+        return 0
+    return sum(grades) / len(grades)
+
+def get_highest_grade(grades):
+    if not grades:
+        return 0
+    return max(grades)
+
+def is_valid_grade(grade):
+    return isinstance(grade, int) and 0 <= grade <= 100
+
+def get_status(grade):
+    if is_valid_grade(grade):
+        return "Passed" if grade >= 60 else "Failed"
 
 def get_average(students):
     if students:
@@ -78,8 +107,14 @@ def get_top_student(students):
 def count_students(students):
     return len(students)
 
+def get_passed_students(students):
+    return [student for student in students if get_status(student['grade']) == 'Passed']
+
+def get_failed_students(students):
+    return [student for student in students if get_status(student['grade']) == 'Failed']
+
 def render_page(error=None):
-    return render_template_string(PAGE, students=students, average_grade=get_average(students), top_student=get_top_student(students), number_of_students=count_students(students), error=error)
+    return render_template_string(PAGE, students=students, average_grade=get_average(students), top_student=get_top_student(students), number_of_students=count_students(students), passed_students=get_passed_students(students), failed_students=get_failed_students(students), error=error)
 
 @app.route('/', methods=['GET', 'POST'])
 def index():
@@ -110,5 +145,5 @@ def delete_student(student_id):
     return redirect('/')
 
 if __name__ == '__main__':
-    port = int(os.environ.get('PORT', 5001))
+    port = int(os.environ.get('PORT', 5000))
     app.run(host='0.0.0.0', port=port, use_reloader=True)
