@@ -1,5 +1,5 @@
 import os
-from flask import Flask, render_template_string, request, redirect
+from flask import Flask, render_template_string, request, redirect, jsonify
 
 app = Flask(__name__)
 
@@ -90,6 +90,7 @@ def is_valid_grade(grade):
 def get_status(grade):
     if is_valid_grade(grade):
         return "Passed" if grade >= 60 else "Failed"
+    return "Invalid Grade"
 
 def get_average(students):
     if students:
@@ -143,6 +144,10 @@ def delete_student(student_id):
     global students
     students = [student for student in students if student['id'] != student_id]
     return redirect('/')
+
+@app.route('/api/students', methods=['GET'])
+def api_students():
+    return jsonify(students)
 
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 5000))
