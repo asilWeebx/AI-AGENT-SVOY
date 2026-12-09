@@ -23,13 +23,26 @@ TOP_K = 3
 MAX_ATTEMPTS = 3
 
 DOCUMENTATION = [
-    "https://docs.python.org/3.12/tutorial/controlflow.html",
-    "https://docs.python.org/3.12/tutorial/datastructures.html",
-    "https://docs.python.org/3.12/tutorial/errors.html",
+    # MQTT 
+    "https://eclipse.dev/paho/files/paho.mqtt.python/html/client.html",
+    "https://eclipse.dev/paho/files/paho.mqtt.python/html/migrations.html",
+    # Flask
     "https://flask.palletsprojects.com/en/stable/quickstart/",
+    # JSON 
+    "https://docs.python.org/3.12/library/json.html",
+    "https://docs.python.org/3.12/tutorial/errors.html",
+    # Concurrent execution and thread safety
+    "https://docs.python.org/3.12/library/threading.html",
+    # Real-time web-based data visualization
+    "https://flask.palletsprojects.com/en/stable/patterns/javascript/",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
+    "https://developer.mozilla.org/en-US/docs/Web/API/Window/setInterval",
+    # Automated software testing
     "https://flask.palletsprojects.com/en/stable/testing/",
     "https://docs.pytest.org/en/stable/how-to/assert.html",
-    "https://docs.pytest.org/en/stable/how-to/fixtures.html"
+    "https://docs.pytest.org/en/stable/how-to/fixtures.html",
+    "https://docs.python.org/3.12/library/unittest.mock.html",
+    "https://docs.pytest.org/en/stable/how-to/monkeypatch.html"
 ]
 
 os.chdir(Path(__file__).resolve().parent)
