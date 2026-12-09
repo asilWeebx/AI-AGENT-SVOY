@@ -15,18 +15,38 @@ PAGE = """
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>IoT Monitoring Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
     <h1>IoT Monitoring Dashboard</h1>
     <p id='status'>MQTT disconnected</p>
+    <h2>Temperature</h2>
+    <canvas id='tempChart' height='100'></canvas>
     <div id='sensors'></div>
     <script>
+        const tempChart = new Chart(document.getElementById('tempChart'), {
+            type: 'line',
+            data: {labels: [], datasets: [{label: 'Temperature (C)', data: [], borderColor: 'red', tension: 0.3}]},
+            options: {animation: false}
+        });
+        let lastUpdate = null;
         async function refresh() {
             const response = await fetch('/api/sensors');
             const data = await response.json();
             const status = data.connected ? 'MQTT connected' : 'MQTT disconnected';
             document.getElementById('status').innerText = status;
             const sensorsDiv = document.getElementById('sensors');
+            const thermo = data.sensors.thermo;
+            if (thermo && thermo.data && thermo.updated !== lastUpdate) {
+                lastUpdate = thermo.updated;
+                tempChart.data.labels.push(new Date(thermo.updated * 1000).toLocaleTimeString());
+                tempChart.data.datasets[0].data.push(thermo.data.temperature);
+                if (tempChart.data.labels.length > 60) {
+                    tempChart.data.labels.shift();
+                    tempChart.data.datasets[0].data.shift();
+                }
+                tempChart.update();
+            }
             sensorsDiv.innerHTML = '';
             for (const [name, item] of Object.entries(data.sensors)) {
                 const sensorDiv = document.createElement('div');
