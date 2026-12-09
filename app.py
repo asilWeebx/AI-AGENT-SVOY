@@ -14,10 +14,10 @@ PAGE = """
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IoT Dashboard</title>
+    <title>IoT Monitoring Dashboard</title>
 </head>
 <body>
-    <h1>IoT Dashboard</h1>
+    <h1>IoT Monitoring Dashboard</h1>
     <p id='status'>MQTT disconnected</p>
     <div id='sensors'></div>
     <script>
