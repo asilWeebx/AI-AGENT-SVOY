@@ -305,7 +305,7 @@ def main():
 
     if code != 0:
 
-        print("Fix existing errors before starting.")
+        print("Existing checks fail. The agent will try to fix them.")
         return
 
     task = input("\nEnter development task: ")
