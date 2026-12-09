@@ -178,6 +178,7 @@ def retrieve(task):
     indexes = np.argsort(scores)[-TOP_K:][::-1]
 
     sections = [
+        DEVELOPMENT_PROMPT,
         "# Retrieved Technical Documentation"
     ]
 
