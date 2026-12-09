@@ -152,7 +152,7 @@ def retrieve(task):
 
         record = records[index]
 
-        print("Retrieved:", record["source"])
+        print("Retrieved:", record["source"], round(float(scores[index]), 3))
 
         sections.append(
             "Source: " + record["source"]
@@ -243,8 +243,13 @@ def generate_code(task):
 def main():
 
     if "--index" in sys.argv:
-
         build_knowledge()
+        return
+
+    if "--search" in sys.argv:
+        question = " ".join(sys.argv[2:])
+        retrieve(question)
+        print(CONTEXT.read_text(encoding="utf-8"))
         return
 
     code, status = run([
@@ -356,5 +361,4 @@ def main():
 
 
 if __name__ == "__main__":
-
     main()
