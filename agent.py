@@ -9,6 +9,39 @@ import requests
 from bs4 import BeautifulSoup
 
 
+# MQTT broker connection parameters
+
+MQTT_HOST = "192.168.232.253"
+MQTT_PORT = 1883
+MQTT_TOPICS = "arduino/thermo, arduino/distance, arduino/knob, arduino/movement, arduino/buttons"
+
+
+# Development prompt for the IoT dashboard
+
+DEVELOPMENT_PROMPT = f"""
+Build a real-time IoT dashboard with Flask and paho-mqtt 2.
+MQTT broker: {MQTT_HOST}, port {MQTT_PORT}.
+Read them with os.getenv("MQTT_HOST", "{MQTT_HOST}") and int(os.getenv("MQTT_PORT", "{MQTT_PORT}")).
+Topics: {MQTT_TOPICS}. The sensor name is the last part of the topic.
+Payloads are JSON objects with these fields:
+arduino/thermo: temperature (float, Celsius), humidity (float, percent)
+arduino/distance: distance_mm (float, millimetres), sent only when an object is near
+arduino/knob: value (int), pressed (bool)
+arduino/movement: x, y, z (float, g), roll, pitch, yaw (float, degrees per second)
+arduino/buttons: A, B, C (bool)
+sensors.py stores the latest data of every sensor and protects it with threading.Lock.
+sensors.py has no Flask and no MQTT code.
+Ignore unsupported topics and malformed payloads (invalid UTF-8, invalid JSON, not a JSON object).
+app.py creates the Flask app and the MQTT client with mqtt.Client(mqtt.CallbackAPIVersion.VERSION2).
+Subscribe to the topics in on_connect(client, userdata, flags, reason_code, properties).
+Use reconnect_delay_set(min_delay=1, max_delay=30), connect_async() and loop_start().
+Start MQTT only inside if __name__ == "__main__": so the tests never connect to the broker.
+Run Flask with app.run(host="0.0.0.0", port=5000).
+GET /api/sensors returns JSON with the MQTT connection status and the data of every sensor.
+The page / updates every second with fetch("/api/sensors") and setInterval, without reloading.
+When a sensor has no data yet, the page shows "No data".
+"""
+
 # Configuration
 
 OLLAMA_URL = "http://127.0.0.1:11434"
