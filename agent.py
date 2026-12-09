@@ -192,8 +192,8 @@ def test_project():
         "-m",
         "py_compile",
         "app.py",
-        "grades.py",
-        "test_grades.py"
+        "sensors.py",
+        "test_sensors.py"
     ])
 
     if code != 0:
@@ -231,10 +231,10 @@ def generate_code(task):
         "--no-dirty-commits",
         "--yes-always",
         "--read", str(CONTEXT),
-        "--read", "test_grades.py",
+        "--read", "test_sensors.py",
         "--message", task,
         "app.py",
-        "grades.py"
+        "sensors.py"
     ]).returncode
 
 
@@ -321,7 +321,7 @@ def main():
         print("Changes were not pushed to GitHub.")
         return
 
-    run(["git", "diff", "--", "app.py", "grades.py"])
+    run(["git", "diff", "--", "app.py", "sensors.py"])
 
     code, changes = run([
         "git", "status", "--porcelain"
@@ -342,7 +342,7 @@ def main():
         return
 
     commands = [
-        ["git", "add", "app.py", "grades.py"],
+        ["git", "add", "app.py", "sensors.py"],
         ["git", "commit", "-m", "RAG agent: " + task],
         ["git", "push", "origin", "main"]
     ]
