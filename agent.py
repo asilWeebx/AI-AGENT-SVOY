@@ -264,6 +264,7 @@ def generate_code(task):
         "--no-auto-commits",
         "--no-dirty-commits",
         "--yes-always",
+        "--no-detect-urls",
         "--read", str(CONTEXT),
         "--read", "test_sensors.py",
         "--message", task,
